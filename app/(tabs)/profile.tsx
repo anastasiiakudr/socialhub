@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Settings, LogOut, Heart } from 'lucide-react-native';
+import { Settings, LogOut, Heart, Edit3 } from 'lucide-react-native';
 import { useSocial } from '@/context/SocialContext';
 
 const { width } = Dimensions.get('window');
@@ -49,6 +49,16 @@ export default function ProfileScreen() {
           <Image source={{ uri: currentUser.avatar }} style={styles.avatar} />
           <Text style={styles.name}>{currentUser.name}</Text>
           <Text style={styles.bio}>{currentUser.bio}</Text>
+
+          {/* Edit Profile Button */}
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() => router.push('/modal/edit-profile')}
+            activeOpacity={0.7}
+          >
+            <Edit3 size={16} color="#007AFF" />
+            <Text style={styles.editButtonText}>Edit Profile</Text>
+          </TouchableOpacity>
 
           {/* Stats */}
           <View style={styles.stats}>
@@ -161,7 +171,22 @@ const styles = StyleSheet.create({
     color: '#8E8E93',
     textAlign: 'center',
     paddingHorizontal: 32,
+    marginBottom: 16,
+  },
+  editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F2F2F7',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+    gap: 6,
     marginBottom: 20,
+  },
+  editButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#007AFF',
   },
   stats: {
     flexDirection: 'row',

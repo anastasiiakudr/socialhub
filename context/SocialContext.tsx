@@ -8,9 +8,14 @@ export interface User {
   avatar: string;
   bio: string;
   age: number;
+  gender: string;
+  city: string;
+  interests: string[];
   followers: number;
   following: number;
   posts: string[];
+  matchEnabled: boolean;
+  blockedUserIds: string[];
 }
 
 export interface Post {
@@ -47,7 +52,10 @@ export interface MatchUser {
   name: string;
   avatar: string;
   age: number;
+  gender: string;
+  city: string;
   bio: string;
+  interests: string[];
   images: string[];
 }
 
@@ -65,6 +73,9 @@ interface SocialContextType {
   createPost: (caption: string, image: string) => void;
   swipeUser: (userId: string, direction: 'left' | 'right') => Promise<MatchUser | null>;
   sendMessage: (chatId: string, text: string) => void;
+  blockUser: (userId: string) => void;
+  reportUser: (userId: string, reason: string) => void;
+  updateProfile: (updates: Partial<User>) => void;
 }
 
 // Mock Data
@@ -76,9 +87,14 @@ const MOCK_USERS: User[] = [
     avatar: 'https://picsum.photos/seed/user1/400/400',
     bio: 'Adventure seeker | Coffee lover ☕ | Travel enthusiast 🌍',
     age: 28,
+    gender: 'Female',
+    city: 'San Francisco',
+    interests: ['Travel', 'Coffee', 'Photography', 'Hiking'],
     followers: 1243,
     following: 856,
     posts: ['post1', 'post2', 'post8'],
+    matchEnabled: true,
+    blockedUserIds: [],
   },
   {
     id: '2',
@@ -87,9 +103,14 @@ const MOCK_USERS: User[] = [
     avatar: 'https://picsum.photos/seed/user2/400/400',
     bio: 'Tech enthusiast | Photography 📸 | Foodie',
     age: 32,
+    gender: 'Male',
+    city: 'New York',
+    interests: ['Tech', 'Photography', 'Food', 'Gaming'],
     followers: 892,
     following: 423,
     posts: ['post3', 'post9'],
+    matchEnabled: true,
+    blockedUserIds: [],
   },
   {
     id: '3',
@@ -98,9 +119,14 @@ const MOCK_USERS: User[] = [
     avatar: 'https://picsum.photos/seed/user3/400/400',
     bio: 'Yoga instructor 🧘 | Plant mom 🌱 | Sunset chaser',
     age: 26,
+    gender: 'Female',
+    city: 'Los Angeles',
+    interests: ['Yoga', 'Wellness', 'Plants', 'Art'],
     followers: 2145,
     following: 1023,
     posts: ['post4', 'post10'],
+    matchEnabled: true,
+    blockedUserIds: [],
   },
   {
     id: '4',
@@ -109,9 +135,14 @@ const MOCK_USERS: User[] = [
     avatar: 'https://picsum.photos/seed/user4/400/400',
     bio: 'Music lover 🎵 | Dog dad 🐕 | Always exploring',
     age: 30,
+    gender: 'Male',
+    city: 'Austin',
+    interests: ['Music', 'Pets', 'Travel', 'Concerts'],
     followers: 567,
     following: 789,
     posts: ['post5', 'post11'],
+    matchEnabled: true,
+    blockedUserIds: [],
   },
   {
     id: '5',
@@ -120,9 +151,14 @@ const MOCK_USERS: User[] = [
     avatar: 'https://picsum.photos/seed/user5/400/400',
     bio: 'Artist | Designer | Creative soul ✨',
     age: 27,
+    gender: 'Female',
+    city: 'Seattle',
+    interests: ['Art', 'Design', 'Fashion', 'Photography'],
     followers: 3421,
     following: 1567,
     posts: ['post6', 'post12'],
+    matchEnabled: true,
+    blockedUserIds: [],
   },
   {
     id: '6',
@@ -131,9 +167,14 @@ const MOCK_USERS: User[] = [
     avatar: 'https://picsum.photos/seed/user6/400/400',
     bio: 'Fitness coach 💪 | Healthy living | Mindset matters',
     age: 29,
+    gender: 'Male',
+    city: 'Miami',
+    interests: ['Fitness', 'Health', 'Sports', 'Nutrition'],
     followers: 1876,
     following: 945,
     posts: ['post7', 'post13'],
+    matchEnabled: true,
+    blockedUserIds: [],
   },
   {
     id: '7',
@@ -142,9 +183,14 @@ const MOCK_USERS: User[] = [
     avatar: 'https://picsum.photos/seed/user7/400/400',
     bio: 'Fashion blogger 👗 | Style icon | NYC',
     age: 25,
+    gender: 'Female',
+    city: 'New York',
+    interests: ['Fashion', 'Shopping', 'Travel', 'Beauty'],
     followers: 4532,
     following: 2341,
     posts: ['post14'],
+    matchEnabled: true,
+    blockedUserIds: [],
   },
   {
     id: '8',
@@ -153,9 +199,14 @@ const MOCK_USERS: User[] = [
     avatar: 'https://picsum.photos/seed/user8/400/400',
     bio: 'Chef 👨‍🍳 | Food blogger | Cooking is love',
     age: 33,
+    gender: 'Male',
+    city: 'Chicago',
+    interests: ['Cooking', 'Food', 'Wine', 'Travel'],
     followers: 2987,
     following: 1234,
     posts: ['post15'],
+    matchEnabled: true,
+    blockedUserIds: [],
   },
 ];
 
@@ -420,7 +471,10 @@ const MOCK_MATCHES: MatchUser[] = [
     name: 'Alex Turner',
     avatar: 'https://picsum.photos/seed/user4/400/400',
     age: 30,
+    gender: 'Male',
+    city: 'Austin',
     bio: 'Music lover 🎵 | Dog dad 🐕 | Always exploring',
+    interests: ['Music', 'Pets', 'Travel', 'Concerts'],
     images: [
       'https://picsum.photos/seed/match4-1/800/1000',
       'https://picsum.photos/seed/match4-2/800/1000',
@@ -432,7 +486,10 @@ const MOCK_MATCHES: MatchUser[] = [
     name: 'David Kim',
     avatar: 'https://picsum.photos/seed/user6/400/400',
     age: 29,
+    gender: 'Male',
+    city: 'Miami',
     bio: 'Fitness coach 💪 | Healthy living | Mindset matters',
+    interests: ['Fitness', 'Health', 'Sports', 'Nutrition'],
     images: [
       'https://picsum.photos/seed/match6-1/800/1000',
       'https://picsum.photos/seed/match6-2/800/1000',
@@ -444,7 +501,10 @@ const MOCK_MATCHES: MatchUser[] = [
     name: 'Rachel Green',
     avatar: 'https://picsum.photos/seed/user7/400/400',
     age: 25,
+    gender: 'Female',
+    city: 'New York',
     bio: 'Fashion blogger 👗 | Style icon | NYC',
+    interests: ['Fashion', 'Shopping', 'Travel', 'Beauty'],
     images: [
       'https://picsum.photos/seed/match7-1/800/1000',
       'https://picsum.photos/seed/match7-2/800/1000',
@@ -456,7 +516,10 @@ const MOCK_MATCHES: MatchUser[] = [
     name: 'Tom Martinez',
     avatar: 'https://picsum.photos/seed/user8/400/400',
     age: 33,
+    gender: 'Male',
+    city: 'Chicago',
     bio: 'Chef 👨‍🍳 | Food blogger | Cooking is love',
+    interests: ['Cooking', 'Food', 'Wine', 'Travel'],
     images: [
       'https://picsum.photos/seed/match8-1/800/1000',
       'https://picsum.photos/seed/match8-2/800/1000',
@@ -476,15 +539,15 @@ export const SocialProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [isMatchModeEnabled, setIsMatchModeEnabled] = useState<boolean>(true);
 
   const login = (email: string, password: string): boolean => {
-    // Accept any email in the mock users list or any valid email format
     const user = users.find((u) => u.email === email);
     if (user) {
       setCurrentUser(user);
+      setIsMatchModeEnabled(user.matchEnabled);
       return true;
     }
-    // For demo purposes, accept any email and use first user
     if (email.includes('@')) {
       setCurrentUser(users[0]);
+      setIsMatchModeEnabled(users[0].matchEnabled);
       return true;
     }
     return false;
@@ -496,6 +559,9 @@ export const SocialProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
   const toggleMatchMode = (enabled: boolean) => {
     setIsMatchModeEnabled(enabled);
+    if (currentUser) {
+      setCurrentUser({ ...currentUser, matchEnabled: enabled });
+    }
   };
 
   const likePost = (postId: string) => {
@@ -626,14 +692,42 @@ export const SocialProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     }, 2000);
   };
 
+  const blockUser = (userId: string) => {
+    if (!currentUser) return;
+
+    setCurrentUser({
+      ...currentUser,
+      blockedUserIds: [...currentUser.blockedUserIds, userId],
+    });
+
+    setPosts((prevPosts) => prevPosts.filter((post) => post.userId !== userId));
+    setChats((prevChats) => prevChats.filter((chat) => chat.userId !== userId));
+    setMatches((prevMatches) => prevMatches.filter((match) => match.id !== userId));
+  };
+
+  const reportUser = (userId: string, reason: string) => {
+    console.log(`[REPORT] User ${userId} reported for: ${reason}`);
+  };
+
+  const updateProfile = (updates: Partial<User>) => {
+    if (!currentUser) return;
+    setCurrentUser({ ...currentUser, ...updates });
+  };
+
   return (
     <SocialContext.Provider
       value={{
         currentUser,
         users,
-        posts,
-        chats,
-        matches,
+        posts: currentUser
+          ? posts.filter((post) => !currentUser.blockedUserIds.includes(post.userId))
+          : posts,
+        chats: currentUser
+          ? chats.filter((chat) => !currentUser.blockedUserIds.includes(chat.userId))
+          : chats,
+        matches: currentUser
+          ? matches.filter((match) => !currentUser.blockedUserIds.includes(match.id))
+          : matches,
         isMatchModeEnabled,
         login,
         logout,
@@ -642,6 +736,9 @@ export const SocialProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         createPost,
         swipeUser,
         sendMessage,
+        blockUser,
+        reportUser,
+        updateProfile,
       }}
     >
       {children}

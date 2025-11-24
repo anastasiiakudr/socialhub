@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
-import { Heart, MessageCircle, Send } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Dimensions, Modal, Alert } from 'react-native';
+import { Heart, MessageCircle, Send, MoreVertical, AlertCircle, Ban } from 'lucide-react-native';
 import { Post } from '@/context/SocialContext';
 
 const { width } = Dimensions.get('window');
@@ -9,9 +9,51 @@ interface FeedCardProps {
   post: Post;
   onLike: (postId: string) => void;
   isLiked: boolean;
+  onBlock?: (userId: string) => void;
+  onReport?: (userId: string, reason: string) => void;
 }
 
-export const FeedCard: React.FC<FeedCardProps> = ({ post, onLike, isLiked }) => {
+export const FeedCard: React.FC<FeedCardProps> = ({ post, onLike, isLiked, onBlock, onReport }) => {
+  const [menuVisible, setMenuVisible] = useState(false);
+
+  const handleBlock = () => {
+    setMenuVisible(false);
+    Alert.alert(
+      'Block User',
+      `Are you sure you want to block ${post.userName}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Block',
+          style: 'destructive',
+          onPress: () => {
+            onBlock?.(post.userId);
+            Alert.alert('User Blocked', `${post.userName} has been blocked.`);
+          },
+        },
+      ]
+    );
+  };
+
+  const handleReport = () => {
+    setMenuVisible(false);
+    Alert.alert(
+      'Report User',
+      `Report ${post.userName} for inappropriate content?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Report',
+          style: 'destructive',
+          onPress: () => {
+            onReport?.(post.userId, 'Inappropriate content');
+            Alert.alert('User Reported', 'Thank you for your report. We will review it shortly.');
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <View style={styles.card}>
       {/* Header */}
@@ -28,6 +70,9 @@ export const FeedCard: React.FC<FeedCardProps> = ({ post, onLike, isLiked }) => 
             })}
           </Text>
         </View>
+        <TouchableOpacity onPress={() => setMenuVisible(true)}>
+          <MoreVertical size={20} color="#000" />
+        </TouchableOpacity>
       </View>
 
       {/* Image */}
@@ -62,6 +107,32 @@ export const FeedCard: React.FC<FeedCardProps> = ({ post, onLike, isLiked }) => 
           <Text style={styles.userName}>{post.userName}</Text> {post.caption}
         </Text>
       </View>
+
+      {/* Menu Modal */}
+      <Modal
+        visible={menuVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenuVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setMenuVisible(false)}
+        >
+          <View style={styles.menuContainer}>
+            <TouchableOpacity style={styles.menuItem} onPress={handleReport}>
+              <AlertCircle size={20} color="#FF9500" />
+              <Text style={styles.menuText}>Report</Text>
+            </TouchableOpacity>
+            <View style={styles.menuDivider} />
+            <TouchableOpacity style={styles.menuItem} onPress={handleBlock}>
+              <Ban size={20} color="#FF2D55" />
+              <Text style={[styles.menuText, styles.dangerText]}>Block User</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 };
@@ -128,5 +199,34 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
     lineHeight: 18,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  menuContainer: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    width: '80%',
+    padding: 8,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 12,
+  },
+  menuDivider: {
+    height: 1,
+    backgroundColor: '#E5E5EA',
+  },
+  menuText: {
+    fontSize: 16,
+    color: '#000',
+  },
+  dangerText: {
+    color: '#FF2D55',
   },
 });

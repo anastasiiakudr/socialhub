@@ -16,7 +16,7 @@ import { useSocial } from '@/context/SocialContext';
 
 export default function FeedScreen() {
   const insets = useSafeAreaInsets();
-  const { posts, currentUser, likePost, createPost } = useSocial();
+  const { posts, currentUser, likePost, createPost, blockUser, reportUser } = useSocial();
   const [modalVisible, setModalVisible] = useState(false);
   const [newCaption, setNewCaption] = useState('');
 
@@ -48,6 +48,8 @@ export default function FeedScreen() {
             post={item}
             onLike={likePost}
             isLiked={currentUser ? item.likedBy.includes(currentUser.id) : false}
+            onBlock={blockUser}
+            onReport={reportUser}
           />
         )}
         keyExtractor={(item) => item.id}

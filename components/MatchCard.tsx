@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { X, Heart } from 'lucide-react-native';
+import { X, Heart, MapPin } from 'lucide-react-native';
 import { MatchUser } from '@/context/SocialContext';
 
 const { width, height } = Dimensions.get('window');
@@ -33,9 +33,20 @@ export const MatchCard: React.FC<MatchCardProps> = ({ user, onSwipe }) => {
             <Text style={styles.name}>{user.name}</Text>
             <Text style={styles.age}>{user.age}</Text>
           </View>
+          <View style={styles.cityRow}>
+            <MapPin size={16} color="#FFFFFF" strokeWidth={2} />
+            <Text style={styles.city}>{user.city}</Text>
+          </View>
           <Text style={styles.bio} numberOfLines={2}>
             {user.bio}
           </Text>
+          <View style={styles.interests}>
+            {user.interests.slice(0, 3).map((interest, index) => (
+              <View key={index} style={styles.interestTag}>
+                <Text style={styles.interestText}>#{interest}</Text>
+              </View>
+            ))}
+          </View>
         </View>
       </LinearGradient>
 
@@ -108,10 +119,37 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: '#FFFFFF',
   },
+  cityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+    gap: 4,
+  },
+  city: {
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.9)',
+  },
   bio: {
     fontSize: 16,
     color: '#FFFFFF',
     lineHeight: 22,
+    marginBottom: 12,
+  },
+  interests: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  interestTag: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  interestText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
   },
   actions: {
     position: 'absolute',

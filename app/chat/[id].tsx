@@ -9,10 +9,11 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, Send } from 'lucide-react-native';
+import { ChevronLeft, Send, Shield } from 'lucide-react-native';
 import { ChatBubble } from '@/components/ChatBubble';
 import { useSocial } from '@/context/SocialContext';
 
@@ -20,7 +21,7 @@ export default function ChatDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
-  const { chats, currentUser, sendMessage } = useSocial();
+  const { chats, currentUser, sendMessage, blockUser, reportUser } = useSocial();
   const [message, setMessage] = useState('');
   const flatListRef = useRef<FlatList>(null);
 
@@ -47,6 +48,44 @@ export default function ChatDetailScreen() {
     }, 100);
   };
 
+  const handleSafetyMenu = () => {
+    Alert.alert(
+      'Safety Options',
+      `Manage your interactions with ${chat.userName}`,
+      [
+        {
+          text: 'Report',
+          onPress: () => {
+            reportUser(chat.userId, 'Inappropriate behavior');
+            Alert.alert('User Reported', 'Thank you for your report.');
+          },
+        },
+        {
+          text: 'Block',
+          style: 'destructive',
+          onPress: () => {
+            Alert.alert(
+              'Block User',
+              `Are you sure you want to block ${chat.userName}?`,
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Block',
+                  style: 'destructive',
+                  onPress: () => {
+                    blockUser(chat.userId);
+                    router.back();
+                  },
+                },
+              ]
+            );
+          },
+        },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
+  };
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -60,6 +99,9 @@ export default function ChatDetailScreen() {
         </TouchableOpacity>
         <Image source={{ uri: chat.userAvatar }} style={styles.avatar} />
         <Text style={styles.headerTitle}>{chat.userName}</Text>
+        <TouchableOpacity onPress={handleSafetyMenu} style={styles.shieldButton}>
+          <Shield size={22} color="#007AFF" strokeWidth={2} />
+        </TouchableOpacity>
       </View>
 
       {/* Messages */}
@@ -127,6 +169,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#000',
+    flex: 1,
+  },
+  shieldButton: {
+    padding: 4,
   },
   messageList: {
     paddingVertical: 16,
